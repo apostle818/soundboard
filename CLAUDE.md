@@ -363,8 +363,31 @@ world-writable files.
 - `pytest`: **88 passed** before, **90 passed** after (the two new config tests).
 - No `AGENTS.md` or similar file; the keyword scan found nothing outside this file.
 
+### Sweep (2026-11-30)
+
+Scheduled weekly re-verification on `claude/nice-hopper-ygk6zx` (at `main`, `97d24b5`, which carries the
+2026-11-23 sweep). No code changed since then, so this re-checks the same tree. Doc-only: nothing to fix.
+
+- `pip-audit -r requirements.txt` and `-r requirements-dev.txt`: **no known vulnerabilities**.
+- PyPI: Flask 3.1.3, Werkzeug 3.1.9, python-dotenv 1.2.4 and itsdangerous 2.2.0 are still the newest
+  releases. `pytest` 9.2.0 (pinned 9.1.1, dev-only) and `gunicorn` 27.0.1 are unchanged since 2026-11-23;
+  nothing new was published for any pin this week, so no changelog needed re-reading.
+- **Still a human decision — `gunicorn` 23.0.0 → 27.0.1.** The 2026-11-23 reasoning stands unchanged:
+  HTTP/1.1 request-smuggling hardening across 24–27, and here gunicorn is the edge (no proxy in
+  `docker-compose.yml`). Not bumped: four majors, a listed breaking change, no Docker daemon to smoke-test.
+- Re-read in code: `SECRET_KEY` has no fallback and `_REJECTED_SECRET_KEYS` still refuses the
+  `.env.example` placeholder; `debug_enabled()` is still the `SOUNDBOARD_DEBUG` allowlist and production is
+  gunicorn; `MAX_CONTENT_LENGTH`, `sniff_audio_extension()`, `check_token(...)` on all four mutating routes,
+  the SQLite-backed `rate_limited()`, `_DUMMY_PASSWORD_HASH` and `set_security_headers()` unchanged;
+  `escHtml(JSON.stringify(c))` still on the category pill (14 `escHtml()` calls). No CORS layer; Dockerfile
+  still `USER app`; every tracked file mode `100644`.
+- Git history (`git log -p --all`, 54 commits across all refs) for PEM headers, AWS, `ghp_`, `github_pat_`,
+  `sk-ant`, `xox`, `AIza`: hits only in this file's own audit text. Only `.env.example` ever added.
+- `pytest`: **90 passed**.
+- No `AGENTS.md` or similar file; the keyword scan found nothing outside this file.
+
 ### Suspicious content check
 
-No `AGENTS.md` or similar file exists anywhere in this repo (re-checked on 2026-11-23, and in
+No `AGENTS.md` or similar file exists anywhere in this repo (re-checked on 2026-11-30, and in
 every prior pass), and no code comment, commit message, or README content attempts to redirect
 what an agent working here should do. Nothing found in this sweep or any of the prior ones.
